@@ -10,8 +10,8 @@ import time
 from patchright.async_api import async_playwright
 
 # --- CONFIGURATION ---
-GMAIL_USER = "YOUR_GMAIL@gmail.com"
-GMAIL_APP_PASSWORD = "YOUR_16_CHAR_APP_PASSWORD"  # 16-character Google App Password
+GMAIL_USER = os.getenv("GMAIL_USER")
+GMAIL_APP_PASSWORD = os.getenv("GMAIL_APP_PASSWORD")  # 16-character Google App Password
 CSV_FILE = "accounts.csv"
 # ---------------------
 
