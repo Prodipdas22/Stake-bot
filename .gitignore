@@ -1,0 +1,41 @@
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Credentials
+credentials.json
+token.json
+secrets.json
+
+# Playwright
+playwright/.cache/
+.browser/
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+
+# CSV output (optional)
+results.csv
+emails.csv
+
+# Screenshots and browser debugging
+screenshots/
+debug/
