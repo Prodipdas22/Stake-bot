@@ -187,9 +187,7 @@ async def run_registration(browser, run_number):
 async def main():
     async with async_playwright() as p:
         browser = await p.chromium.launch(
-            channel="chrome",
-            headless= True,
-            args=["--window-size=1366,768", "--incognito"]
+            headless=True
         )
 
         run_number = 1
