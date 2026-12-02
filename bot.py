@@ -194,7 +194,7 @@ async def main():
 
         run_number = 1
         try:
-            while True:
+            for i in range(5):
                 await run_registration(browser, run_number)
                 run_number += 1
                 await asyncio.sleep(2)
