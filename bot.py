@@ -188,7 +188,7 @@ async def main():
     async with async_playwright() as p:
         browser = await p.chromium.launch(
             channel="chrome",
-            headless=False,
+            headless= True,
             args=["--window-size=1366,768", "--incognito"]
         )
 
