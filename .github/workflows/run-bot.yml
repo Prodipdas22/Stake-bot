@@ -25,6 +25,11 @@ jobs:
         run: |
           patchright install --with-deps chromium
 
+      - name: Install virtual display
+        run: |
+         sudo apt-get update
+         sudo apt-get install -y xvfb
+
       - name: Run bot
         env:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
