@@ -34,4 +34,5 @@ jobs:
         env:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
-        run: python bot.py
+        run: xvfb-run --auto-servernum --server-args="-screen 0 1280x960x24" python bot.py
+  
