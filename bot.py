@@ -42,7 +42,7 @@ def fetch_otp_from_gmail(target_alias, timeout=90):
 
     while time.time() - start_time < timeout:
         try:
-            mail = imaplib.IMAP4_SSL(":imap.gmail.com",993)
+            mail = imaplib.IMAP4_SSL("imap.gmail.com",993)
             mail.login(GMAIL_USER, GMAIL_APP_PASSWORD)
             mail.select("inbox")
 
