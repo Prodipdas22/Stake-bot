@@ -7,13 +7,28 @@ import random
 import re
 import string
 import time
+from urllib.parse import urlparse
 from patchright.async_api import async_playwright
 
 # --- CONFIGURATION ---
 GMAIL_USER = os.getenv("GMAIL_USER")
 GMAIL_APP_PASSWORD = os.getenv("GMAIL_APP_PASSWORD")  # 16-character Google App Password
+PROXY_URL = os.getenv("PROXY_URL")  # e.g., http://0.0.0x.x.x:8080
 CSV_FILE = "accounts.csv"
 # ---------------------
+
+def get_proxy_config():
+    if not PROXY_URL:
+        print("WARNING: PROXY_URL secret is not set. Running without proxy.")
+        return None
+    parsed = urlparse(PROXY_URL)
+    config = {
+        "server": f"{parsed.scheme}://{parsed.hostname}:{parsed.port}",
+    }
+    if parsed.username and parsed.password:
+        config["username"] = parsed.username
+        config["password"] = parsed.password
+    return config
 
 def generate_credentials():
     email_suffix = ''.join(random.choices(string.ascii_lowercase + string.digits, k=6))
@@ -42,22 +57,19 @@ def fetch_otp_from_gmail(target_alias, timeout=90):
 
     while time.time() - start_time < timeout:
         try:
-            mail = imaplib.IMAP4_SSL("imap.gmail.com",993)
+            mail = imaplib.IMAP4_SSL("imap.gmail.com", 993)
             mail.login(GMAIL_USER, GMAIL_APP_PASSWORD)
             mail.select("inbox")
 
-            # Search specifically for emails addressed to the generated Mail Masker alias
             status, messages = mail.search(None, f'(TO "{target_alias}")')
             email_ids = messages[0].split()
 
             if email_ids:
-                # Fetch the most recent matching email
                 latest_email_id = email_ids[-1]
                 _, msg_data = mail.fetch(latest_email_id, "(RFC822)")
                 raw_email = msg_data[0][1]
                 msg = email.message_from_bytes(raw_email)
 
-                # Extract email body (handles both plain text and HTML)
                 body = ""
                 if msg.is_multipart():
                     for part in msg.walk():
@@ -71,21 +83,16 @@ def fetch_otp_from_gmail(target_alias, timeout=90):
                     if payload:
                         body = payload.decode("utf-8", errors="ignore")
 
-                # Strip HTML tags to isolate clean text and find the 6-digit OTP
                 clean_text = re.sub(r'<[^>]+>', ' ', body)
-                
-                # Look for a standalone 6-digit number (like 509117 in your screenshot)
                 matches = re.findall(r'\b\d{6}\b', clean_text)
                 if matches:
                     mail.logout()
-                    # Return the matched 6-digit code
                     return matches[0]
 
             mail.logout()
         except Exception as e:
             print(f"IMAP check error (retrying): {e}")
 
-        # Wait 5 seconds before checking Gmail again
         time.sleep(5)
 
     raise TimeoutError(f"OTP email for {target_alias} did not arrive within {timeout} seconds.")
@@ -96,15 +103,18 @@ async def run_registration(browser, run_number):
     print(f"Generated Email: {target_email}")
     print(f"Generated Username: {username}")
 
-    proxy_config = {
-    "server": "https://104.207.46.120:3129",  # Replace with your proxy IP/domain and port
-    "username": "6qumplkvilbv",    # Remove if your proxy doesn't use a password
-    "password": "q3f7t9r10m3qwha",    # Remove if your proxy doesn't use a password
-    }
-    context = await browser.new_context(no_viewport=True)
+    proxy_config = get_proxy_config()
+    context = await browser.new_context(
+        no_viewport=True,
+        proxy=proxy_config
+    )
     page = await context.new_page()
 
     try:
+        # Verify the proxy is routing through your phone's IP
+        await page.goto("https://ipify.org", timeout=20000)
+        print("Active External IP:", (await page.inner_text("body")).strip())
+
         await page.goto(
             "https://stake1036.com",
             wait_until="domcontentloaded",
@@ -192,7 +202,7 @@ async def run_registration(browser, run_number):
 async def main():
     async with async_playwright() as p:
         browser = await p.chromium.launch(
-            headless=True
+            headless=False
         )
 
         run_number = 1
@@ -211,3 +221,4 @@ try:
     asyncio.run(main())
 except KeyboardInterrupt:
     print("\nScript exited.")
+                
