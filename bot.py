@@ -97,9 +97,9 @@ async def run_registration(browser, run_number):
     print(f"Generated Username: {username}")
 
     proxy_config = {
-    "server": "http://45.38.107.97:6014",  # Replace with your proxy IP/domain and port
-    "username": "veiwelfj",    # Remove if your proxy doesn't use a password
-    "password": "hki7hdku2hul",    # Remove if your proxy doesn't use a password
+    "server": "https://104.207.46.120:3129",  # Replace with your proxy IP/domain and port
+    "username": "6qumplkvilbv",    # Remove if your proxy doesn't use a password
+    "password": "q3f7t9r10m3qwha",    # Remove if your proxy doesn't use a password
     }
     context = await browser.new_context(no_viewport=True)
     page = await context.new_page()
