@@ -8,6 +8,7 @@ import re
 import string
 import time
 from patchright.async_api import async_playwright
+from cloakbrowser import launch
 
 # --- CONFIGURATION ---
 GMAIL_USER = os.getenv("GMAIL_USER")
@@ -191,9 +192,7 @@ async def run_registration(browser, run_number):
 
 async def main():
     async with async_playwright() as p:
-        browser = await p.chromium.launch(
-            headless=True
-        )
+        browser = await launch()
 
         run_number = 1
         try:
